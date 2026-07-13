@@ -1,0 +1,76 @@
+plugins {
+    id 'java' // Activa el soporte estándar de Java para compilar y ejecutar código.
+    id 'net.serenity-bdd.serenity-gradle-plugin' version '4.2.15' // Compatibilidad Serenity 4 (ej. 5.3.9). Se encarga de empaquetar, procesar y generar los reportes vivos HTML al finalizar los tests.
+    id 'com.diffplug.spotless' version '8.2.1' // Bonus: Spotless para formateo de código.
+}
+
+group = 'com.challenge' // Identificador único de la organización o proyecto (estilo paquete Java).
+version = '1.0.0' // Indica la versión actual del proyecto.
+
+repositories {
+    mavenCentral() // Repositorio central de Maven para descargar dependencias.
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21) // Define la versión de Java a utilizar.
+    }
+}
+
+// Variables globales para definir las versiones. Usar esta misma versión en las dependencias.
+ext { 
+    serenityVersion = '4.2.15' 
+    junitPlatformVersion = '1.11.4'
+    assertjVersion = '3.26.3'
+    lombokVersion = '1.18.30'
+    jacksonVersion = '2.16.1'
+    datafakerVersion = '2.1.0'
+    logVersion = '2.0.7'
+}
+
+dependencies {
+    // Serenity BDD Core
+    implementation "net.serenity-bdd:serenity-core:${serenityVersion}" // Core del framework Serenity BDD. Motor central de Serenity. Maneja los reportes, capturas y el ciclo de vida.
+    implementation "net.serenity-bdd:serenity-screenplay:${serenityVersion}" // Implementación del patrón Screenplay (Actor, Habilidades, Tareas, Acciones y Preguntas).
+    implementation "net.serenity-bdd:serenity-screenplay-rest:${serenityVersion}" // Integración REST con Screenplay. Le da al actor la habilidad de interactuar con APIs REST (headers, body, etc.) y usar peticiones HTTP (Get, Post, Put, Delete).
+    implementation "net.serenity-bdd:serenity-rest-assured:${serenityVersion}" // Asegura que SerenityRest esté disponible para aserciones y manejo de respuestas REST.
+
+    // Lombok - Reducción de boilerplate (@Data, @Builder)
+    compileOnly "org.projectlombok:lombok:${lombokVersion}" // Evita que se incluya en el JAR final de pruebas
+    annotationProcessor "org.projectlombok:lombok:${lombokVersion}" // Procesan Lombok durante la compilación del código principal (main) para generar Getters, Setters y Constructores.
+    testCompileOnly "org.projectlombok:lombok:${lombokVersion}" // Evita que se incluya en el JAR final de pruebas
+    testAnnotationProcessor "org.projectlombok:lombok:${lombokVersion}" // Procesan Lombok durante la compilación del código de prueba (test) para generar Getters, Setters y Constructores.
+    
+    // Testing
+    testImplementation "net.serenity-bdd:serenity-junit5:${serenityVersion}" // Integración oficial para que Serenity entienda y se ejecute sobre JUnit 5.
+    testImplementation "net.serenity-bdd:serenity-cucumber:${serenityVersion}"  // Integra el framework Cucumber con Serenity BDD
+    testImplementation "org.assertj:assertj-core:${assertjVersion}" // Librería para escribir aserciones fluidas y legibles (ej. assertThat(response).isEqualTo(200)).
+    testImplementation platform('org.junit:junit-bom:5.11.4') // BOM (Bill of Materials) de JUnit 5. Define las versiones exactas de todas las librerías de JUnit 5 que se deben usar.
+    testImplementation 'org.junit.jupiter:junit-jupiter' //Contiene -api (anotaciones y clases principales para escribir tests (@Test, @BeforeEach)) y -engine (motor de ejecución para descubrir y ejecutar los tests de JUnit 5)
+    testImplementation "net.datafaker:datafaker:${datafakerVersion}" // Bonus: Datafaker, generar datos ficticios pero realistas de forma automática.
+
+    // Logging & utilities
+    implementation "org.slf4j:slf4j-simple:${logVersion}" // Muestra por consola los mensajes de log (registro) básicos del sistema mientras ejecutas las pruebas.
+    implementation "com.fasterxml.jackson.core:jackson-databind:${jacksonVersion}" // Permite transformar objetos Java (POJOs) a formato JSON (Serealización) y viceversa (Deserialización).
+}
+
+// Configuración de pruebas
+test {
+    useJUnitPlatform() // Le ordena de manera explícita a Gradle que utilice la plataforma moderna de JUnit 5 para descubrir y ejecutar los tests. Por defecto, Gradle busca pruebas antiguas de JUnit 4.
+    testLogging {
+        showStandardStreams = true // Muestra por consola los mensajes de log (registro) básicos del sistema mientras ejecutas las pruebas.
+    }
+    systemProperty "serenity.project.name", project.name // Define el nombre del proyecto en Serenity BDD.
+}
+
+// Configuración de Serenity BDD
+serenity {
+    reports = ["html"] // Genera reportes HTML al finalizar las pruebas.
+}
+
+// Configuración de Spotless
+spotless {
+    java {
+        googleJavaFormat() // Formatear automáticamente todo el código fuente de Java siguiendo las reglas y el estilo oficial de Google
+    }
+}

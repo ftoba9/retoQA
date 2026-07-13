@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><testsuite errors="0" failures="0" name="com.challenge.runners.UserCrudTest" skipped="0" tests="1" time="1.16" timestamp="2026-07-12 10:18:57"><testcase classname="com.challenge.runners.UserCrudTest" name="Should update user successfully"/></testsuite>
